@@ -1,0 +1,15 @@
+# Normalise line endings in the repo; check out native on each platform.
+* text=auto
+
+*.md   text
+*.ts   text
+*.tsx  text
+*.css  text
+*.html text
+*.json text
+*.mjs  text
+
+*.png  binary
+*.jpg  binary
+*.woff binary
+*.woff2 binary
