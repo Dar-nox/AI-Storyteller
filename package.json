@@ -1,0 +1,55 @@
+{
+  "name": "ai-storyteller",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A desk for long-form collaborative fiction. Obsidian-format story vaults, a real branch tree, and swappable AI backends.",
+  "main": "out/main/main.js",
+  "scripts": {
+    "dev": "node scripts/run.mjs dev",
+    "build": "npm run typecheck && node scripts/run.mjs build",
+    "preview": "node scripts/run.mjs preview",
+    "dist": "npm run build && electron-builder",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.2.0",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "@vitejs/plugin-react": "^5.2.0",
+    "electron": "^43.3.0",
+    "electron-builder": "^26.15.3",
+    "electron-vite": "^5.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^7.3.6",
+    "vitest": "^4.1.10"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.226",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/literata": "^5.3.0",
+    "@fontsource/bodoni-moda": "^5.3.0",
+    "better-sqlite3": "^13.0.3",
+    "gray-matter": "^4.0.3",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "simple-git": "^3.36.0"
+  },
+  "build": {
+    "appId": "com.flami.aistoryteller",
+    "productName": "AI Storyteller",
+    "files": [
+      "out/**/*",
+      "story-guides/**/*"
+    ],
+    "asarUnpack": [
+      "node_modules/better-sqlite3/**/*",
+      "node_modules/@anthropic-ai/claude-agent-sdk/**/*"
+    ],
+    "win": {
+      "target": "nsis"
+    }
+  }
+}

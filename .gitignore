@@ -1,0 +1,41 @@
+# ── dependencies & build output ──
+node_modules/
+out/
+dist/
+release/
+*.tsbuildinfo
+*.log
+npm-debug.log*
+
+# ── editor & OS ──
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ── assistant instruction files ──
+# Deliberately untracked. The authoritative content lives in /docs/ —
+# these files are thin local pointers to it. See docs/architecture.md.
+CLAUDE.md
+AGENTS.md
+GEMINI.md
+.claude/
+.codex/
+.gemini/
+.antigravity/
+.cursor/
+.cursorrules
+.aider*
+.github/copilot-instructions.md
+*.plan.md
+
+# ── local data ──
+# Story libraries live outside the repo by default, but a dev library
+# is convenient to keep here; never commit story content.
+stories/
+library/
+*.db
+*.db-journal
+*.db-wal
+.env
+.env.local

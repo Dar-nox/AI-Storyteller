@@ -1,0 +1,191 @@
+/*
+ * Bindery — cloth & gilt
+ *
+ * Publisher's binding cloth: library green, oxblood, brass gilt on ink.
+ * Gilt is an accent, not a colour: spend it once per view (the chapter rule OR
+ * the primary action, never both).
+ *
+ * Theme resolution has three states, and all three must work:
+ *   1. bare :root                          → light (viewer set "light", or no stamp + light OS)
+ *   2. @media (prefers-color-scheme: dark) → dark, guarded so an explicit light choice wins
+ *   3. :root[data-theme="dark"]            → dark, so the in-app toggle wins over the OS
+ * Never declare a colour only inside a media block — it won't apply in the un-stamped state.
+ */
+
+/* ── 1. Light ("paper") ─────────────────────────────────────────────── */
+:root {
+  --ground: #f1eee6;
+  --surface: #e7e2d6;
+  --surface-raised: #fbf9f4;
+  --rule: #cfc7b6;
+  --rule-strong: #b0a596;
+
+  --text: #1c1916;
+  --text-dim: #5a5349;
+  --text-faint: #8a8073;
+
+  --cloth: #2c4c3e;
+  --spine: #7a2e37;
+  --gilt: #9a7a18;
+  --gilt-soft: #c2a34d;
+
+  --ok: #2f6b45;
+  --warn: #8a5a12;
+  --crit: #8f2620;
+
+  /* Type */
+  --font-display: 'Bodoni Moda', 'Iowan Old Style', Georgia, serif;
+  --font-body: 'Literata Variable', 'Literata', Georgia, serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+
+  --step--1: 0.833rem;
+  --step-0: 1rem;
+  --step-1: 1.2rem;
+  --step-2: 1.44rem;
+  --step-3: 1.728rem;
+  --step-4: 2.074rem;
+  --step-5: 2.488rem;
+
+  --prose-size: 1.125rem;
+  --prose-leading: 1.7;
+  --measure: 65ch;
+
+  /* Space */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-6: 1.5rem;
+  --sp-8: 2rem;
+  --sp-12: 3rem;
+  --sp-16: 4rem;
+
+  --radius: 2px;
+  --shadow: 0 1px 2px rgb(28 25 22 / 0.08), 0 8px 24px rgb(28 25 22 / 0.06);
+
+  color-scheme: light;
+}
+
+/* ── 2. Dark by OS preference (explicit light choice still wins) ────── */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --ground: #14120f;
+    --surface: #1c1916;
+    --surface-raised: #242019;
+    --rule: #322c24;
+    --rule-strong: #4a4238;
+
+    --text: #e8e2d4;
+    --text-dim: #9a9184;
+    --text-faint: #6b6357;
+
+    --cloth: #1f3a2e;
+    --spine: #6b2432;
+    --gilt: #c9a227;
+    --gilt-soft: #8a6f1d;
+
+    --ok: #5d9b73;
+    --warn: #c9a227;
+    --crit: #c4564c;
+
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 12px 32px rgb(0 0 0 / 0.35);
+
+    color-scheme: dark;
+  }
+}
+
+/* ── 3. Dark by explicit choice (wins over a light OS) ──────────────── */
+:root[data-theme='dark'] {
+  --ground: #14120f;
+  --surface: #1c1916;
+  --surface-raised: #242019;
+  --rule: #322c24;
+  --rule-strong: #4a4238;
+
+  --text: #e8e2d4;
+  --text-dim: #9a9184;
+  --text-faint: #6b6357;
+
+  --cloth: #1f3a2e;
+  --spine: #6b2432;
+  --gilt: #c9a227;
+  --gilt-soft: #8a6f1d;
+
+  --ok: #5d9b73;
+  --warn: #c9a227;
+  --crit: #c4564c;
+
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 12px 32px rgb(0 0 0 / 0.35);
+
+  color-scheme: dark;
+}
+
+/* ── Reset & base ───────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  /* Explicit — the host paints its own ground behind the window, and a
+     transparent body would borrow the wrong theme. */
+  background: var(--ground);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-wrap: balance;
+  margin: 0;
+  line-height: 1.15;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gilt);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--gilt) 30%, transparent);
+}
+
+/* Digits that sit in columns should line up. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Uppercase micro-labels need air to stay legible. */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
