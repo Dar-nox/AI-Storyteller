@@ -27,6 +27,7 @@ export const CH = {
   storySetInstructions: 'story:setInstructions',
   storyWorldbuild: 'story:worldbuild',
   storyOpenings: 'story:openings',
+  storyFinishSetup: 'story:finishSetup',
 
   /** Push channel: generation chunks. */
   chunk: 'story:chunk',
@@ -76,6 +77,8 @@ export interface StorySnapshot {
   instructions: string
   noteCount: number
   notes: NoteView[]
+  /** False until the wizard has been run or deliberately skipped. */
+  setupComplete: boolean
 }
 
 export interface GenerateArgs {

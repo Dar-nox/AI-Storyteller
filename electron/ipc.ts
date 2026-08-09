@@ -84,6 +84,9 @@ function snapshot(ctx: StoryContext): StorySnapshot {
       : '',
     noteCount: notes.length,
     notes,
+    // Stories created before this flag existed default to "set up", so an
+    // in-progress story never gets dragged back into the wizard.
+    setupComplete: meta.setupComplete ?? path.length > 0,
   }
 }
 
@@ -200,6 +203,12 @@ export function registerIpc(getWindow: () => BrowserWindow | null): void {
       return snapshot(ctx)
     },
   )
+
+  ipcMain.handle(CH.storyFinishSetup, () => {
+    const ctx = requireStory()
+    ctx.updateMeta({ setupComplete: true })
+    return snapshot(ctx)
+  })
 
   ipcMain.handle(CH.storyOpenings, async () => {
     const ctx = requireStory()

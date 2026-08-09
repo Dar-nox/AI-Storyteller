@@ -21,6 +21,14 @@ export interface StoryMeta {
   cloth: 'cloth' | 'spine'
   createdAt: string
   updatedAt: string
+  /**
+   * Whether the setup wizard has been run (or deliberately skipped).
+   *
+   * An explicit flag, not inferred from whether the vault looks empty: the
+   * scaffold seeds files of its own, so "has notes" is not the same question as
+   * "has been set up", and guessing sent people straight past the wizard.
+   */
+  setupComplete: boolean
 }
 
 const MAIN_BRANCH = 'main'
@@ -38,7 +46,7 @@ export class StoryContext {
   }
 
   static async create(root: string, title: string): Promise<StoryContext> {
-    scaffoldVault(root, title)
+    scaffoldVault(root)
     const ctx = new StoryContext(root)
 
     const meta: StoryMeta = {
@@ -47,6 +55,7 @@ export class StoryContext {
       cloth: 'cloth',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
+      setupComplete: false,
     }
     writeFileSync(ctx.paths.meta, `${JSON.stringify(meta, null, 2)}\n`)
 

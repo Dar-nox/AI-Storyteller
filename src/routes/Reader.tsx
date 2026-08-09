@@ -19,6 +19,8 @@ interface Props {
   /** The opening chosen in the wizard — fires once, so Start Story writes chapter one. */
   autoPrompt?: string | null
   onAutoPromptConsumed?: () => void
+  /** Back into the wizard — skipping setup shouldn't be a dead end. */
+  onBuildWorld: () => void
 }
 
 const CHIPS = [
@@ -34,6 +36,7 @@ export function Reader({
   onLeave,
   autoPrompt,
   onAutoPromptConsumed,
+  onBuildWorld,
 }: Props) {
   const [prompt, setPrompt] = useState('')
   const [authorsNote, setAuthorsNote] = useState('')
@@ -220,7 +223,12 @@ export function Reader({
           </div>
         )}
 
-        <p className="rail__notes eyebrow">{snapshot.noteCount} notes in the codex</p>
+        <div className="rail__foot">
+          <p className="eyebrow">{snapshot.noteCount} notes in the codex</p>
+          <button type="button" className="rail__back" onClick={onBuildWorld}>
+            {snapshot.noteCount === 0 ? 'Build the world →' : 'Rebuild the world →'}
+          </button>
+        </div>
       </aside>
 
       <footer className="desk">

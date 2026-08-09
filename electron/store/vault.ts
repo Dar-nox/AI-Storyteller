@@ -24,7 +24,7 @@ export interface NoteSummary {
   triggers: string[]
 }
 
-export function scaffoldVault(root: string, title: string): StoryPaths {
+export function scaffoldVault(root: string): StoryPaths {
   const p = storyPaths(root)
 
   for (const dir of [
@@ -69,12 +69,9 @@ export function scaffoldVault(root: string, title: string): StoryPaths {
   if (!existsSync(p.arcSummary)) {
     writeFileSync(p.arcSummary, `# Arc summary\n\nEarlier chapters, compacted. Empty until the story grows.\n`)
   }
-  if (!existsSync(join(root, 'world', 'timeline.md'))) {
-    writeFileSync(
-      join(root, 'world', 'timeline.md'),
-      `---\ntype: timeline\nsummary: Chronology of events in ${title}.\n---\n\n# Timeline\n`,
-    )
-  }
+  // No timeline.md is seeded. An empty note would sit in world/INDEX.md — which
+  // is always in context — costing tokens on every turn and saying nothing. The
+  // worldbuilder creates one if the world actually has a history worth knowing.
 
   writeIndex(root)
   return p

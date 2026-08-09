@@ -41,6 +41,7 @@ export const api = {
   worldbuild: (seed: string, existingFiction: boolean) =>
     call<StorySnapshot>(CH.storyWorldbuild, { seed, existingFiction }),
   openings: () => call<string[]>(CH.storyOpenings),
+  finishSetup: () => call<StorySnapshot>(CH.storyFinishSetup),
 
   setInstructions: (text: string) => call<StorySnapshot>(CH.storySetInstructions, { text }),
   readFile: (path: string) => call<string>(CH.storyReadFile, { path }),

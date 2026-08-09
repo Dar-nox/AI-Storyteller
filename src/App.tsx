@@ -8,22 +8,37 @@ import './App.css'
 
 type Theme = 'light' | 'dark' | 'system'
 
-/** A story that has neither notes nor chapters has never been set up. */
-function needsSetup(s: StorySnapshot): boolean {
-  return s.noteCount === 0 && s.turns.length === 0
-}
-
 export function App() {
   const [theme, setTheme] = useState<Theme>('system')
   const [story, setStory] = useState<StorySnapshot | null>(null)
-  const [setupDone, setSetupDone] = useState(false)
   const [openingPrompt, setOpeningPrompt] = useState<string | null>(null)
+
+  /**
+   * Whether the wizard is showing. Seeded from the story's own
+   * `setupComplete` flag rather than inferred from whether the vault looks
+   * empty — the scaffold seeds files of its own, so "has notes" answers a
+   * different question, and guessing sent people straight past setup.
+   */
+  const [showSetup, setShowSetup] = useState(false)
 
   useEffect(() => {
     const root = document.documentElement
     if (theme === 'system') root.removeAttribute('data-theme')
     else root.setAttribute('data-theme', theme)
   }, [theme])
+
+  function leave() {
+    void api.closeStory()
+    setStory(null)
+    setShowSetup(false)
+    setOpeningPrompt(null)
+  }
+
+  function finishSetup(prompt?: string) {
+    void api.finishSetup().then(setStory)
+    if (prompt) setOpeningPrompt(prompt)
+    setShowSetup(false)
+  }
 
   return (
     <div className="shell">
@@ -49,19 +64,16 @@ export function App() {
           <Library
             onOpen={(s) => {
               setStory(s)
-              setSetupDone(false)
+              setShowSetup(!s.setupComplete)
               setOpeningPrompt(null)
             }}
           />
-        ) : needsSetup(story) && !setupDone ? (
+        ) : showSetup ? (
           <Setup
             snapshot={story}
             onSnapshot={setStory}
-            onSkip={() => setSetupDone(true)}
-            onStart={(prompt) => {
-              setOpeningPrompt(prompt)
-              setSetupDone(true)
-            }}
+            onSkip={() => finishSetup()}
+            onStart={(prompt) => finishSetup(prompt)}
           />
         ) : (
           <Reader
@@ -69,12 +81,8 @@ export function App() {
             onSnapshot={setStory}
             autoPrompt={openingPrompt}
             onAutoPromptConsumed={() => setOpeningPrompt(null)}
-            onLeave={() => {
-              void api.closeStory()
-              setStory(null)
-              setSetupDone(false)
-              setOpeningPrompt(null)
-            }}
+            onBuildWorld={() => setShowSetup(true)}
+            onLeave={leave}
           />
         )}
       </div>
