@@ -1,4 +1,4 @@
-import type { Chunk, ProviderId } from '@shared/chunk'
+import type { Chunk, EffortLevel, ProviderId, ThinkingMode } from '@shared/chunk'
 import {
   CH,
   type GenerateArgs,
@@ -19,8 +19,33 @@ export interface ProviderStatus {
   available: boolean
 }
 
+export type RoleName = 'narrator' | 'archivist' | 'compactor'
+
+export interface RoleConfig {
+  provider: ProviderId | 'auto'
+  model: string
+  effort: EffortLevel | 'default'
+  thinking: ThinkingMode | 'default'
+}
+
+export interface Settings {
+  roles: Record<RoleName, RoleConfig>
+  providerOrder: ProviderId[]
+  features: {
+    archivist: boolean
+    compaction: boolean
+    compactionThreshold: number
+    lorebook: boolean
+    continuity: boolean
+  }
+  chapterWindow: number
+}
+
 export const api = {
   providers: () => call<ProviderStatus[]>(CH.providersStatus),
+  getSettings: () => call<Settings>(CH.settingsGet),
+  setSettings: (patch: Partial<Settings>) => call<Settings>(CH.settingsSet, patch),
+  revealStory: () => call<string>(CH.revealStory),
   libraryRoot: () => call<string>(CH.libraryRoot),
   libraryAudit: () => call<string[]>(CH.libraryAudit),
 
@@ -33,6 +58,9 @@ export const api = {
   snapshot: () => call<StorySnapshot>(CH.storySnapshot),
 
   generate: (args: GenerateArgs) => call<StorySnapshot>(CH.storyGenerate, args),
+  retry: (nodeId: string) => call<StorySnapshot>(CH.storyRetry, { nodeId }),
+  editPrompt: (nodeId: string, prompt: string) =>
+    call<StorySnapshot>(CH.storyEditPrompt, { nodeId, prompt }),
   stop: () => call<boolean>(CH.storyStop),
   undo: () => call<StorySnapshot>(CH.storyUndo),
   fork: (nodeId: string, name?: string) => call<StorySnapshot>(CH.storyFork, { nodeId, name }),

@@ -45,7 +45,9 @@ export function Reader({
   const [tools, setTools] = useState<string[]>([])
   const [notice, setNotice] = useState<NoticePayload | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [usage, setUsage] = useState<{ input: number; output: number; cached: number } | null>(null)
   const [panel, setPanel] = useState<'branches' | 'instructions' | null>(null)
+  const [editing, setEditing] = useState<{ id: string; text: string } | null>(null)
 
   const endRef = useRef<HTMLDivElement>(null)
 
@@ -53,6 +55,8 @@ export function Reader({
     const offChunk = api.onChunk((chunk: Chunk) => {
       if (chunk.type === 'text') setLive((t) => t + chunk.text)
       else if (chunk.type === 'tool') setTools((t) => [...t.slice(-6), chunk.summary])
+      else if (chunk.type === 'usage')
+        setUsage({ input: chunk.input, output: chunk.output, cached: chunk.cached })
       else if (chunk.type === 'error') setError(chunk.message)
     })
     const offNotice = api.onNotice(setNotice)
@@ -76,30 +80,45 @@ export function Reader({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoPrompt])
 
-  const chapters = useMemo(
-    () => snapshot.turns.filter((t): t is TurnView => t.role === 'assistant'),
-    [snapshot.turns],
-  )
+  /**
+   * Each chapter paired with the prompt that produced it — retry reruns that
+   * prompt, editing replaces it. Both fork; neither overwrites.
+   */
+  const chapters = useMemo(() => {
+    const out: { prose: TurnView; prompt: TurnView | null }[] = []
+    snapshot.turns.forEach((turn, i) => {
+      if (turn.role !== 'assistant') return
+      const prev = i > 0 ? snapshot.turns[i - 1] : undefined
+      out.push({ prose: turn, prompt: prev?.role === 'user' ? prev : null })
+    })
+    return out
+  }, [snapshot.turns])
 
-  async function run(text: string) {
+  /** Any operation that streams a chapter: generate, retry, edit-and-rewrite. */
+  async function withStream(fn: () => Promise<StorySnapshot>) {
     if (streaming) return
     setStreaming(true)
     setLive('')
     setTools([])
     setError(null)
     try {
-      const next = await api.generate({
-        prompt: text,
-        ...(authorsNote.trim() ? { authorsNote: authorsNote.trim() } : {}),
-      })
-      onSnapshot(next)
-      setPrompt('')
+      onSnapshot(await fn())
       setLive('')
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
       setStreaming(false)
     }
+  }
+
+  async function run(text: string) {
+    await withStream(() =>
+      api.generate({
+        prompt: text,
+        ...(authorsNote.trim() ? { authorsNote: authorsNote.trim() } : {}),
+      }),
+    )
+    setPrompt('')
   }
 
   async function act(fn: () => Promise<StorySnapshot>) {
@@ -118,14 +137,29 @@ export function Reader({
         </button>
         <p className="eyebrow">{snapshot.title}</p>
         <ol className="toc">
-          {chapters.map((c, i) => (
-            <li key={c.id} className="toc__item">
+          {chapters.map(({ prose, prompt }, i) => (
+            <li key={prose.id} className="toc__item">
               <span className="toc__num tabular">{String(i + 1).padStart(2, '0')}</span>
-              <span className="toc__text">{firstWords(c.content)}</span>
+              <span className="toc__text">{firstWords(prose.content)}</span>
               <span className="toc__acts">
-                <button type="button" onClick={() => void act(() => api.fork(c.id, 'Retry'))}>
+                <button
+                  type="button"
+                  disabled={streaming}
+                  title="Rewrite this chapter from the same prompt, as an alternative"
+                  onClick={() => void withStream(() => api.retry(prose.id))}
+                >
                   retry
                 </button>
+                {prompt && (
+                  <button
+                    type="button"
+                    disabled={streaming}
+                    title="Change what was asked here and rewrite from this point"
+                    onClick={() => setEditing({ id: prompt.id, text: prompt.content })}
+                  >
+                    edit
+                  </button>
+                )}
               </span>
             </li>
           ))}
@@ -144,18 +178,18 @@ export function Reader({
           </div>
         )}
 
-        {chapters.map((c, i) => (
-          <article key={c.id} className="chapter">
+        {chapters.map(({ prose }, i) => (
+          <article key={prose.id} className="chapter">
             <header className="chapter__head">
               <hr className="rule-gilt" />
               <p className="eyebrow">Chapter {i + 1}</p>
             </header>
-            <Prose text={c.content} dropCap />
-            {c.provider && (
+            <Prose text={prose.content} dropCap={i === 0} />
+            {prose.provider && (
               <p className="chapter__mark">
-                {c.provider}
-                {c.model ? ` · ${c.model}` : ''}
-                {c.siblingCount > 0 ? ` · ${c.siblingCount + 1} versions` : ''}
+                {prose.provider}
+                {prose.model ? ` · ${prose.model}` : ''}
+                {prose.siblingCount > 0 ? ` · ${prose.siblingCount + 1} versions` : ''}
               </p>
             )}
           </article>
@@ -224,12 +258,60 @@ export function Reader({
         )}
 
         <div className="rail__foot">
+          {usage && (
+            <p className="meter tabular" title="Last chapter. Cached tokens are billed at a fraction of the rest.">
+              <span>{usage.input.toLocaleString()} in</span>
+              <span>{usage.output.toLocaleString()} out</span>
+              <span className={usage.cached > 0 ? 'meter__cached' : undefined}>
+                {usage.cached.toLocaleString()} cached
+              </span>
+            </p>
+          )}
           <p className="eyebrow">{snapshot.noteCount} notes in the codex</p>
           <button type="button" className="rail__back" onClick={onBuildWorld}>
             {snapshot.noteCount === 0 ? 'Build the world →' : 'Rebuild the world →'}
           </button>
+          <button type="button" className="rail__back" onClick={() => void api.revealStory()}>
+            Open story folder →
+          </button>
         </div>
       </aside>
+
+      {editing && (
+        <div className="editing" role="dialog" aria-label="Edit prompt">
+          <div className="editing__box">
+            <p className="eyebrow">Change what was asked here</p>
+            <p className="editing__hint">
+              Everything after this point is rewritten on a new branch. The version you have now
+              stays put and you can switch back to it from Gatherings.
+            </p>
+            <textarea
+              className="panel__box"
+              rows={4}
+              value={editing.text}
+              autoFocus
+              onChange={(e) => setEditing({ ...editing, text: e.target.value })}
+            />
+            <div className="editing__actions">
+              <button type="button" className="btn" onClick={() => setEditing(null)}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn btn--gilt"
+                disabled={editing.text.trim().length < 3}
+                onClick={() => {
+                  const { id, text } = editing
+                  setEditing(null)
+                  void withStream(() => api.editPrompt(id, text.trim()))
+                }}
+              >
+                Rewrite from here
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <footer className="desk">
         {notice && (

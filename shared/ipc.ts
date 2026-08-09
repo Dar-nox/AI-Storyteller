@@ -7,6 +7,9 @@ import type { Chunk, ProviderId } from './chunk'
 
 export const CH = {
   providersStatus: 'providers:status',
+  settingsGet: 'settings:get',
+  settingsSet: 'settings:set',
+  revealStory: 'story:reveal',
   libraryList: 'library:list',
   libraryCreate: 'library:create',
   libraryDelete: 'library:delete',
@@ -17,6 +20,8 @@ export const CH = {
   storyClose: 'story:close',
   storySnapshot: 'story:snapshot',
   storyGenerate: 'story:generate',
+  storyRetry: 'story:retry',
+  storyEditPrompt: 'story:editPrompt',
   storyStop: 'story:stop',
   storyUndo: 'story:undo',
   storyFork: 'story:fork',

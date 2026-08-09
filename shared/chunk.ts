@@ -45,7 +45,18 @@ export interface GenerateRequest {
   /** Narrator turns are read-only so they cannot pollute the vault or the prose. */
   readOnly: boolean
   model?: string
+  /**
+   * How hard the model works. Adapters map this to whatever their backend calls
+   * it — a native option for Claude, a config override for Codex — and ignore it
+   * where the backend has no equivalent.
+   */
+  effort?: EffortLevel
+  thinking?: ThinkingMode
 }
+
+/** Shared vocabulary. Not every backend honours every level; adapters clamp. */
+export type EffortLevel = 'low' | 'medium' | 'high' | 'xhigh' | 'max'
+export type ThinkingMode = 'adaptive' | 'disabled'
 
 export interface ProviderCapabilities {
   /** Has native file tools (Read/Grep/Glob). If false, we resolve context ourselves. */

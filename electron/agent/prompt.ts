@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
-import type { GenerateRequest, Msg } from '../../shared/chunk'
+import type { EffortLevel, GenerateRequest, Msg, ThinkingMode } from '../../shared/chunk'
 import type { StoryContext } from '../store/storyContext'
 import { triggeredNotes } from '../store/vault'
 import { readGuide } from './guides'
@@ -27,6 +27,8 @@ export interface TurnOptions {
   /** Keyword-triggered note injection. */
   lorebook?: boolean
   model?: string
+  effort?: EffortLevel
+  thinking?: ThinkingMode
 }
 
 const DEFAULT_WINDOW = 4
@@ -117,6 +119,8 @@ export function buildTurnRequest(
     // prose and stops a failed turn from mutating the vault.
     readOnly: true,
     ...(opts.model ? { model: opts.model } : {}),
+    ...(opts.effort ? { effort: opts.effort } : {}),
+    ...(opts.thinking ? { thinking: opts.thinking } : {}),
   }
 }
 
@@ -197,6 +201,79 @@ export function buildOpeningsRequest(ctx: StoryContext, opts: { model?: string }
           section('style_instructions', readIfPresent(p.instructions)),
           'Propose three openings.',
         ]
+          .filter(Boolean)
+          .join('\n\n'),
+      },
+    ],
+    vaultPath: p.root,
+    readOnly: true,
+    ...(opts.model ? { model: opts.model } : {}),
+  }
+}
+
+/**
+ * Fold older chapters into state/arc-summary.md.
+ *
+ * This is what keeps a long story affordable: without it, either context grows
+ * without bound or the early plot silently falls out of memory. The summary
+ * replaces those chapters in context, so it has to carry the causal spine, not
+ * read like a blurb.
+ */
+export function buildCompactorRequest(
+  ctx: StoryContext,
+  chapters: string[],
+  opts: { model?: string } = {},
+): GenerateRequest {
+  const p = ctx.paths
+  return {
+    system: [
+      'You maintain the running summary of a story that is too long to quote in full.',
+      'Your summary REPLACES these chapters in the writing context, so anything you omit is effectively forgotten.',
+      '',
+      'Keep: causal chain of events, decisions and their consequences, changes in relationships, promises and threats not yet paid off, injuries and losses that persist, and where everyone ended up.',
+      'Drop: atmosphere, description, individual lines of dialogue, and anything already recorded in the world notes.',
+      '',
+      'Write compact prose in chronological order, past tense. No headings, no bullet points, no preamble.',
+    ].join('\n'),
+    guides: [],
+    messages: [
+      {
+        role: 'user',
+        content: [
+          section('existing_summary', readIfPresent(p.arcSummary)),
+          section('chapters_to_fold_in', chapters.join('\n\n---\n\n')),
+          'Produce the complete updated summary, covering the existing summary and these chapters together.',
+        ]
+          .filter(Boolean)
+          .join('\n\n'),
+      },
+    ],
+    vaultPath: p.root,
+    readOnly: true,
+    ...(opts.model ? { model: opts.model } : {}),
+  }
+}
+
+/** Check the newest chapter against the vault. Reports only real contradictions. */
+export function buildContinuityRequest(
+  ctx: StoryContext,
+  chapter: string,
+  opts: { model?: string } = {},
+): GenerateRequest {
+  const p = ctx.paths
+  return {
+    system: [
+      'You check a newly written chapter against a story bible for contradictions.',
+      'Open the world notes you need. Report ONLY direct contradictions of established facts.',
+      'Do not report style, pacing, plausibility, or things merely left unexplained.',
+      'If there are no contradictions, reply with exactly: OK',
+      'Otherwise reply with one line per contradiction: what the chapter says, and what the notes say.',
+    ].join('\n'),
+    guides: [],
+    messages: [
+      {
+        role: 'user',
+        content: [section('world_index', readIfPresent(p.worldIndex)), section('chapter', chapter)]
           .filter(Boolean)
           .join('\n\n'),
       },

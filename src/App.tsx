@@ -3,6 +3,7 @@ import type { StorySnapshot } from '@shared/ipc'
 import { Library } from './routes/Library'
 import { Reader } from './routes/Reader'
 import { Setup } from './routes/Setup'
+import { Settings } from './routes/Settings'
 import { api } from './lib/api'
 import './App.css'
 
@@ -20,6 +21,7 @@ export function App() {
    * different question, and guessing sent people straight past setup.
    */
   const [showSetup, setShowSetup] = useState(false)
+  const [showSettings, setShowSettings] = useState(false)
 
   useEffect(() => {
     const root = document.documentElement
@@ -56,11 +58,21 @@ export function App() {
               {t}
             </button>
           ))}
+          <button
+            type="button"
+            className="chip"
+            aria-pressed={showSettings}
+            onClick={() => setShowSettings((v) => !v)}
+          >
+            Settings
+          </button>
         </div>
       </header>
 
       <div className="shell__body">
-        {!story ? (
+        {showSettings ? (
+          <Settings onClose={() => setShowSettings(false)} />
+        ) : !story ? (
           <Library
             onOpen={(s) => {
               setStory(s)

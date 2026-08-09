@@ -14,19 +14,15 @@ npm-debug.log*
 Thumbs.db
 
 # ── assistant instruction files ──
-# Deliberately untracked. The authoritative content lives in /docs/ —
-# these files are thin local pointers to it. See docs/architecture.md.
-CLAUDE.md
-AGENTS.md
-GEMINI.md
-.claude/
+# CLAUDE.md and .claude/skills are tracked: they're thin pointers to the
+# authoritative docs in /docs/, and versioning them means a fresh clone gets
+# the same guidance. Machine-local assistant state stays out.
+.claude/settings.local.json
 .codex/
 .gemini/
 .antigravity/
 .cursor/
-.cursorrules
 .aider*
-.github/copilot-instructions.md
 *.plan.md
 
 # ── local data ──

@@ -56,6 +56,9 @@ export const codexProvider: Provider = {
       '-C',
       req.vaultPath,
       ...(req.model ? ['-m', req.model] : []),
+      // Codex has no xhigh; clamp rather than send a value it will reject.
+      ...(req.effort ? ['-c', `model_reasoning_effort="${req.effort === 'xhigh' ? 'high' : req.effort}"`] : []),
+      ...(req.thinking === 'disabled' ? ['-c', 'model_reasoning_effort="minimal"'] : []),
       '-',
     ]
 

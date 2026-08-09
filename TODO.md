@@ -5,9 +5,14 @@
 - [x] 3. Design system — Bindery tokens, fonts, both themes
 - [x] 4. Store — StoryContext, node tree, git-per-story, isolation tests
 - [x] 5. Agent runtime — guides, prompt assembly, archivist, IPC streaming
-- [x] 6. Library shelf + Reader — spines, prose column, streaming, undo/retry, branches
+- [x] 6. Library shelf + Reader — spines, prose column, streaming, branches
 - [x] 7. Setup wizard — seed → worldbuild → review → style → opening → Start
-- [ ] 8. Extras + settings — compactor, continuity, per-role providers, toggles
-- [ ] 9. Polish — token meter, search, export, antigravity, packaging
+- [x] 8. Revision — retry and edit-a-past-prompt, both forking cleanly
+- [x] 9. Settings — per-role model/effort/thinking, feature toggles, token meter
+- [x] 10. Extras — compactor, continuity check, keyword lorebook
 
-`[~]` in progress · `[x]` done
+Not done (deliberately deferred):
+- [ ] Full-text search across a story
+- [ ] Export to Markdown / EPUB
+- [ ] Antigravity adapter verification (CLI not installed)
+- [ ] Packaging / installer (`npm run dist` is wired but unverified)

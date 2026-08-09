@@ -43,6 +43,56 @@
   color: var(--text);
 }
 
+.editing {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: var(--sp-8);
+  background: color-mix(in oklab, var(--ground) 78%, transparent);
+}
+
+.editing__box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  width: min(64ch, 100%);
+  padding: var(--sp-6);
+  background: var(--surface-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.editing__hint {
+  margin: 0;
+  font-size: var(--step--1);
+  line-height: 1.6;
+  color: var(--text-faint);
+}
+
+.editing__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+}
+
+.meter {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0 0 var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-faint);
+}
+
+/* Cache hits are the difference between a long story being affordable or not. */
+.meter__cached {
+  color: var(--ok);
+}
+
 .rail__foot {
   display: flex;
   flex-direction: column;

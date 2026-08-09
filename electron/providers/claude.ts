@@ -49,6 +49,8 @@ export const claudeProvider: Provider = {
           // branching to one vendor.
           persistSession: false,
           ...(req.model ? { model: req.model } : {}),
+          ...(req.effort ? { effort: req.effort } : {}),
+          ...(req.thinking ? { thinking: { type: req.thinking } } : {}),
           abortController: controller,
         },
       })
