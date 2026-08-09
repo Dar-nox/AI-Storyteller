@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'react'
+import type { StorySnapshot } from '@shared/ipc'
+import { Library } from './routes/Library'
+import { Reader } from './routes/Reader'
+import { api } from './lib/api'
 import './App.css'
 
 type Theme = 'light' | 'dark' | 'system'
 
 export function App() {
   const [theme, setTheme] = useState<Theme>('system')
+  const [story, setStory] = useState<StorySnapshot | null>(null)
 
   useEffect(() => {
     const root = document.documentElement
@@ -15,7 +20,7 @@ export function App() {
   return (
     <div className="shell">
       <header className="shell__bar">
-        <span className="eyebrow">AI Storyteller</span>
+        <span className="eyebrow">{story ? story.title : 'AI Storyteller'}</span>
         <div className="shell__themes" role="group" aria-label="Theme">
           {(['light', 'system', 'dark'] as const).map((t) => (
             <button
@@ -31,27 +36,20 @@ export function App() {
         </div>
       </header>
 
-      <main className="shell__main">
-        <div className="plate">
-          <hr className="rule-gilt" />
-          <p className="eyebrow">Scaffold</p>
-          <h1 className="plate__title">The bindery is open.</h1>
-          <p className="plate__lede">
-            Electron, Vite and React are wired together, the Bindery palette resolves in all three
-            theme states, and the preload bridge is exposed. Nothing is bound yet.
-          </p>
-          <dl className="facts">
-            <div>
-              <dt>Bridge</dt>
-              <dd className="tabular">{typeof window.storyteller === 'object' ? 'connected' : 'missing'}</dd>
-            </div>
-            <div>
-              <dt>Next</dt>
-              <dd>Provider layer</dd>
-            </div>
-          </dl>
-        </div>
-      </main>
+      <div className="shell__body">
+        {story ? (
+          <Reader
+            snapshot={story}
+            onSnapshot={setStory}
+            onLeave={() => {
+              void api.closeStory()
+              setStory(null)
+            }}
+          />
+        ) : (
+          <Library onOpen={setStory} />
+        )}
+      </div>
     </div>
   )
 }

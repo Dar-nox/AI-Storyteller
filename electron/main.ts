@@ -1,7 +1,9 @@
 import { app, BrowserWindow, shell } from 'electron'
 import { join } from 'node:path'
+import { registerIpc } from './ipc'
 
 const isDev = !app.isPackaged
+let mainWindow: BrowserWindow | null = null
 
 function createWindow(): void {
   const win = new BrowserWindow({
@@ -22,6 +24,11 @@ function createWindow(): void {
     },
   })
 
+  mainWindow = win
+  win.on('closed', () => {
+    if (mainWindow === win) mainWindow = null
+  })
+
   // Avoid a flash of unstyled window: wait for first paint.
   win.once('ready-to-show', () => win.show())
 
@@ -40,6 +47,7 @@ function createWindow(): void {
 }
 
 app.whenReady().then(() => {
+  registerIpc(() => mainWindow)
   createWindow()
 
   app.on('activate', () => {

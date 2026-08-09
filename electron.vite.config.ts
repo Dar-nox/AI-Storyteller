@@ -1,5 +1,10 @@
 import { defineConfig, externalizeDepsPlugin } from 'electron-vite'
 import react from '@vitejs/plugin-react'
+import { fileURLToPath } from 'node:url'
+
+// URL.pathname would give "/C:/…/OneDrive%20-%20MSFT/…" on Windows — a leading
+// slash and percent-encoded spaces, neither of which resolve on disk.
+const dir = (relative: string) => fileURLToPath(new URL(relative, import.meta.url))
 
 /**
  * Three separate builds. The main and preload bundles keep their dependencies
@@ -28,8 +33,8 @@ export default defineConfig({
     plugins: [react()],
     resolve: {
       alias: {
-        '@': new URL('./src', import.meta.url).pathname,
-        '@shared': new URL('./shared', import.meta.url).pathname,
+        '@': dir('./src'),
+        '@shared': dir('./shared'),
       },
     },
     build: {
