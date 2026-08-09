@@ -14,5 +14,5 @@
 Not done (deliberately deferred):
 - [ ] Full-text search across a story
 - [ ] Export to Markdown / EPUB
-- [ ] Antigravity adapter verification (CLI not installed)
+- [x] Antigravity adapter — verified live against agy 1.1.5
 - [ ] Packaging / installer (`npm run dist` is wired but unverified)

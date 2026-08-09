@@ -37,6 +37,32 @@ field that only one provider can populate, that logic belongs inside the adapter
 
 Adding a backend is one file implementing `Provider`, plus a registry entry.
 
+Backends are not equally capable, and `ProviderCapabilities` says so in the type
+system rather than leaving it as folklore:
+
+| Provider | Invocation | Read-only? | Usage? |
+|---|---|---|---|
+| `claude` | Agent SDK `query()` | ✅ tool allowlist | ✅ |
+| `codex` | `codex exec --json` (JSONL over stdin) | ✅ `-s read-only` | ✅ |
+| `antigravity` | `agy --print` (plain text, argument) | ❌ | ❌ |
+
+**Antigravity caveats** (verified against `agy` 1.1.5):
+
+- **Not on PATH.** It installs to `%LOCALAPPDATA%\agy\bin\agy.exe`, so probing
+  the bare name reports "not installed" even when it is. Note `antigravity-ide`
+  is a *different* binary — the VS Code editor CLI, with no agent mode.
+- **No stdin.** `--print` takes the prompt as an argument and Windows caps a
+  command line near 32K characters, which a story with several chapters of
+  context exceeds. Prompts over 8K are written to
+  `<vault>/.storyteller/turn-prompt.md` and the argument points at it.
+- **No read-only mode.** Claude has an allowlist and Codex has `-s read-only`;
+  `agy` has neither, so a narrator turn here is *asked* not to write rather than
+  prevented. **This genuinely weakens the read-only invariant.** Every turn is
+  committed to git so an unwanted write is visible and revertable, but treat
+  Antigravity narration as less contained than the other two.
+- **Effort tops out at `high`**, and its models are its own set (`gemini-3.x`,
+  `claude-sonnet-4-6`, …) — run `agy models` to list them.
+
 ### 2. Story isolation
 
 Stories must not read or influence each other. Six leak vectors, each closed

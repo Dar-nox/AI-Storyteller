@@ -35,7 +35,7 @@ let availability: Promise<boolean> | undefined
 export const codexProvider: Provider = {
   id: 'codex',
   displayName: 'Codex',
-  capabilities: { fileTools: true, promptCaching: false },
+  capabilities: { fileTools: true, promptCaching: false, reportsUsage: true, enforcesReadOnly: true },
 
   available() {
     availability ??= probeBinary('codex')

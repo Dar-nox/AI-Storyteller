@@ -87,9 +87,15 @@ describe('provider parity (live)', () => {
       expect(text.trim().length).toBeGreaterThan(0)
       expect(text.toUpperCase()).toContain('PONG')
 
-      // Usage must be reported so the meter has something to show.
+      // Usage is reported only by backends that expose token counts. Antigravity
+      // does not, and the meter shows nothing for it rather than guessing —
+      // so the capability flag is what's asserted, not a blanket requirement.
       const usage = chunks.find((c) => c.type === 'usage')
-      expect(usage, `${provider.id} reported no usage`).toBeDefined()
+      if (provider.capabilities.reportsUsage) {
+        expect(usage, `${provider.id} claims to report usage but did not`).toBeDefined()
+      } else {
+        expect(usage, `${provider.id} reported usage it cannot actually measure`).toBeUndefined()
+      }
     })
   }
 })

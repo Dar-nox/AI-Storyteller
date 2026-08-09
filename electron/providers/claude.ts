@@ -18,7 +18,7 @@ let availability: Promise<boolean> | undefined
 export const claudeProvider: Provider = {
   id: 'claude',
   displayName: 'Claude Code',
-  capabilities: { fileTools: true, promptCaching: true },
+  capabilities: { fileTools: true, promptCaching: true, reportsUsage: true, enforcesReadOnly: true },
 
   available() {
     availability ??= probeBinary('claude')

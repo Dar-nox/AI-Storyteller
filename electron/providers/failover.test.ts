@@ -22,7 +22,12 @@ function fake(id: ProviderId, chunks: Chunk[], available = true): Provider {
   return {
     id,
     displayName: id,
-    capabilities: { fileTools: false, promptCaching: false },
+    capabilities: {
+      fileTools: false,
+      promptCaching: false,
+      reportsUsage: false,
+      enforcesReadOnly: false,
+    },
     available: async () => available,
     // eslint-disable-next-line require-yield
     async *generate() {

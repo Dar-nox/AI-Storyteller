@@ -62,6 +62,17 @@ export interface ProviderCapabilities {
   /** Has native file tools (Read/Grep/Glob). If false, we resolve context ourselves. */
   fileTools: boolean
   promptCaching: boolean
+  /**
+   * Emits token counts. Antigravity's CLI reports none, so the meter shows
+   * nothing for it rather than inventing an estimate.
+   */
+  reportsUsage: boolean
+  /**
+   * Can be constrained to read-only for narrator turns. Claude has an allowlist
+   * and Codex has `-s read-only`; Antigravity has neither, so its narrator turns
+   * are asked not to write rather than prevented from writing.
+   */
+  enforcesReadOnly: boolean
 }
 
 export interface Provider {
