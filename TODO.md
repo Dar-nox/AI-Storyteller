@@ -6,7 +6,7 @@
 - [x] 4. Store — StoryContext, node tree, git-per-story, isolation tests
 - [x] 5. Agent runtime — guides, prompt assembly, archivist, IPC streaming
 - [x] 6. Library shelf + Reader — spines, prose column, streaming, undo/retry, branches
-- [ ] 7. Setup wizard — seed → worldbuild → review → opening → Start Story
+- [x] 7. Setup wizard — seed → worldbuild → review → style → opening → Start
 - [ ] 8. Extras + settings — compactor, continuity, per-role providers, toggles
 - [ ] 9. Polish — token meter, search, export, antigravity, packaging
 

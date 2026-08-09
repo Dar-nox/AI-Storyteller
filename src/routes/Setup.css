@@ -1,0 +1,219 @@
+.setup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  height: 100%;
+  padding: var(--sp-8) var(--sp-8) var(--sp-12);
+  overflow-y: auto;
+}
+
+/* Numbered because setup genuinely is a sequence — order carries meaning here. */
+.steps {
+  display: flex;
+  gap: var(--sp-6);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  max-width: 68ch;
+  width: 100%;
+}
+
+.steps__item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.steps__item[aria-current='true'] {
+  color: var(--gilt);
+}
+
+.steps__num {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.68rem;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  max-width: 68ch;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.panel__title {
+  font-size: var(--step-4);
+  letter-spacing: -0.015em;
+}
+
+.panel__lede {
+  margin: 0;
+  max-width: 60ch;
+  font-size: var(--prose-size);
+  line-height: var(--prose-leading);
+  color: var(--text-dim);
+}
+
+.panel__box {
+  width: 100%;
+  padding: var(--sp-4);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  resize: vertical;
+}
+
+.panel__box::placeholder {
+  color: var(--text-faint);
+}
+
+.panel__box:focus {
+  outline: none;
+  border-color: var(--rule-strong);
+}
+
+.panel__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+}
+
+.toggle {
+  display: flex;
+  gap: var(--sp-1);
+}
+
+.toggle button {
+  padding: var(--sp-2) var(--sp-4);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  background: transparent;
+  border: 1px solid var(--rule);
+  cursor: pointer;
+}
+
+.toggle button[aria-pressed='true'] {
+  color: var(--ground);
+  background: var(--text);
+  border-color: var(--text);
+}
+
+.filetree {
+  margin: 0;
+  padding: var(--sp-4);
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.9;
+  color: var(--text-dim);
+  background: var(--surface);
+  border: 1px dashed var(--rule-strong);
+  min-height: 220px;
+  overflow-wrap: anywhere;
+}
+
+.filetree li {
+  animation: settle 260ms ease both;
+}
+
+.filetree__wait {
+  color: var(--text-faint);
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.notes {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notes__item {
+  display: grid;
+  grid-template-columns: 9ch 20ch 1fr;
+  gap: var(--sp-3);
+  align-items: baseline;
+  padding: var(--sp-3) 0;
+  border-block-end: 1px solid var(--rule);
+  font-size: var(--step--1);
+}
+
+.notes__path {
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+
+.notes__summary {
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.openings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.openings__item {
+  width: 100%;
+  padding: var(--sp-4);
+  text-align: start;
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  color: var(--text-dim);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease;
+}
+
+.openings__item:hover {
+  color: var(--text);
+  border-color: var(--rule-strong);
+}
+
+.openings__item[aria-pressed='true'] {
+  color: var(--text);
+  border-inline-start: 3px solid var(--gilt);
+}

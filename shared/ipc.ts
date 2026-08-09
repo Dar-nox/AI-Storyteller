@@ -25,6 +25,8 @@ export const CH = {
   storyWriteFile: 'story:writeFile',
   storyListNotes: 'story:listNotes',
   storySetInstructions: 'story:setInstructions',
+  storyWorldbuild: 'story:worldbuild',
+  storyOpenings: 'story:openings',
 
   /** Push channel: generation chunks. */
   chunk: 'story:chunk',
@@ -58,6 +60,13 @@ export interface BranchView {
   turnCount: number
 }
 
+export interface NoteView {
+  path: string
+  type: string
+  summary: string
+  triggers: string[]
+}
+
 export interface StorySnapshot {
   root: string
   title: string
@@ -66,6 +75,7 @@ export interface StorySnapshot {
   branches: BranchView[]
   instructions: string
   noteCount: number
+  notes: NoteView[]
 }
 
 export interface GenerateArgs {

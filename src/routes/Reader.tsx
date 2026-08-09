@@ -16,6 +16,9 @@ interface Props {
   snapshot: StorySnapshot
   onSnapshot: (s: StorySnapshot) => void
   onLeave: () => void
+  /** The opening chosen in the wizard — fires once, so Start Story writes chapter one. */
+  autoPrompt?: string | null
+  onAutoPromptConsumed?: () => void
 }
 
 const CHIPS = [
@@ -25,7 +28,13 @@ const CHIPS = [
   { label: 'Close the scene', prompt: 'Bring this scene to a close and settle somewhere new.' },
 ]
 
-export function Reader({ snapshot, onSnapshot, onLeave }: Props) {
+export function Reader({
+  snapshot,
+  onSnapshot,
+  onLeave,
+  autoPrompt,
+  onAutoPromptConsumed,
+}: Props) {
   const [prompt, setPrompt] = useState('')
   const [authorsNote, setAuthorsNote] = useState('')
   const [streaming, setStreaming] = useState(false)
@@ -53,6 +62,16 @@ export function Reader({ snapshot, onSnapshot, onLeave }: Props) {
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [live, snapshot.turns.length])
+
+  // "Start the story" hands the chosen opening straight to the first turn.
+  const fired = useRef(false)
+  useEffect(() => {
+    if (!autoPrompt || fired.current) return
+    fired.current = true
+    onAutoPromptConsumed?.()
+    void run(autoPrompt)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoPrompt])
 
   const chapters = useMemo(
     () => snapshot.turns.filter((t): t is TurnView => t.role === 'assistant'),

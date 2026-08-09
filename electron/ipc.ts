@@ -10,7 +10,12 @@ import {
   type StorySnapshot,
   type TurnView,
 } from '../shared/ipc'
-import { buildArchivistRequest, buildTurnRequest } from './agent/prompt'
+import {
+  buildArchivistRequest,
+  buildOpeningsRequest,
+  buildTurnRequest,
+  buildWorldbuilderRequest,
+} from './agent/prompt'
 import { installGuides } from './agent/guides'
 import { generateWithFailover, providerStatuses } from './providers/registry'
 import { auditLibraryRoot, createStory, deleteStory, listStories } from './store/library'
@@ -67,6 +72,7 @@ function snapshot(ctx: StoryContext): StorySnapshot {
   }))
 
   const meta = ctx.meta()
+  const notes = readNotes(ctx.paths.root)
   return {
     root: ctx.paths.root,
     title: meta.title,
@@ -76,7 +82,8 @@ function snapshot(ctx: StoryContext): StorySnapshot {
     instructions: existsSync(ctx.paths.instructions)
       ? readFileSync(ctx.paths.instructions, 'utf8')
       : '',
-    noteCount: readNotes(ctx.paths.root).length,
+    noteCount: notes.length,
+    notes,
   }
 }
 
@@ -166,6 +173,49 @@ export function registerIpc(getWindow: () => BrowserWindow | null): void {
     writeFileSync(full, args.text)
     writeIndex(ctx.paths.root)
     return true
+  })
+
+  ipcMain.handle(
+    CH.storyWorldbuild,
+    async (_e, args: { seed: string; existingFiction?: boolean }) => {
+      const ctx = requireStory()
+
+      inFlight?.abort()
+      const controller = new AbortController()
+      inFlight = controller
+
+      const req = buildWorldbuilderRequest(ctx, args.seed, {
+        ...(args.existingFiction ? { existingFiction: true } : {}),
+      })
+
+      for await (const chunk of generateWithFailover(DEFAULT_ORDER, req, controller.signal)) {
+        // Tool chunks are the interesting ones here — they're the file tree
+        // filling in, which is what the wizard shows while it waits.
+        send(CH.chunk, { chunk })
+      }
+
+      inFlight = null
+      writeIndex(ctx.paths.root)
+      await ctx.git.commitAll('Build world')
+      return snapshot(ctx)
+    },
+  )
+
+  ipcMain.handle(CH.storyOpenings, async () => {
+    const ctx = requireStory()
+    const controller = new AbortController()
+    const req = buildOpeningsRequest(ctx)
+
+    let text = ''
+    for await (const chunk of generateWithFailover(DEFAULT_ORDER, req, controller.signal)) {
+      if (chunk.type === 'text') text += chunk.text
+    }
+
+    return text
+      .split('\n')
+      .map((l) => l.replace(/^\s*[-*\d.)\s]+/, '').trim())
+      .filter((l) => l.length > 20)
+      .slice(0, 3)
   })
 
   ipcMain.handle(CH.storyStop, () => {

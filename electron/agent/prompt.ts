@@ -120,6 +120,93 @@ export function buildTurnRequest(
   }
 }
 
+/**
+ * Setup: turn a seed into a vault.
+ *
+ * `existingFiction` matters more than it looks. For an established world the job
+ * is recall and organisation, and the model's knowledge will be uneven for niche
+ * works — so the prompt asks it to mark uncertainty rather than invent, and the
+ * wizard's review step is where the reader fixes it.
+ */
+export function buildWorldbuilderRequest(
+  ctx: StoryContext,
+  seed: string,
+  opts: { existingFiction?: boolean; model?: string } = {},
+): GenerateRequest {
+  const kind = opts.existingFiction
+    ? [
+        'This is an EXISTING fictional world. Record it accurately from what you know.',
+        'Where you are unsure, say so in the note rather than inventing detail — the reader will correct it before the story starts.',
+        'Do not invent major characters or rules that the source does not have.',
+      ].join(' ')
+    : [
+        'This is an ORIGINAL world. Invent it.',
+        'Make deliberate, specific choices rather than generic fantasy defaults; a world with one strange, coherent idea beats one with ten vague ones.',
+      ].join(' ')
+
+  return {
+    system: [
+      'You are building the reference vault for a new story. You are not writing the story itself — write no prose, no chapters, no opening scene.',
+      kind,
+      readGuide('worldbuilding'),
+    ].join('\n\n'),
+    guides: [],
+    messages: [
+      {
+        role: 'user',
+        content: [
+          section('seed', seed),
+          [
+            'Create the vault now, using your file tools.',
+            '',
+            'Aim for roughly: 2–4 notes in world/rules/, 3–6 in world/characters/, 2–4 in world/locations/, and any factions that matter.',
+            'Fill in world/timeline.md if the world has a history worth knowing.',
+            'Every note needs complete frontmatter, especially a one-line `summary` and useful `triggers`.',
+            'Give each character a short Voice section with a line or two of sample dialogue.',
+            '',
+            'Do not create or edit world/INDEX.md, anything in chapters/, or anything in state/.',
+            'When the vault is complete, stop. Do not summarise what you did.',
+          ].join('\n'),
+        ]
+          .filter(Boolean)
+          .join('\n\n'),
+      },
+    ],
+    vaultPath: ctx.paths.root,
+    readOnly: false,
+    ...(opts.model ? { model: opts.model } : {}),
+  }
+}
+
+/** Three candidate openings, so the reader picks rather than re-rolls. */
+export function buildOpeningsRequest(ctx: StoryContext, opts: { model?: string } = {}): GenerateRequest {
+  const p = ctx.paths
+  return {
+    system: [
+      'You propose opening scenes for a story. You are not writing the story yet.',
+      'Output exactly three options and nothing else. Format each as a single line beginning with "- ".',
+      'Each option is one sentence describing where and how the story opens — a situation, not a summary of the world.',
+      'Make the three genuinely different from each other in tone and starting point.',
+    ].join('\n'),
+    guides: [],
+    messages: [
+      {
+        role: 'user',
+        content: [
+          section('world_index', readIfPresent(p.worldIndex)),
+          section('style_instructions', readIfPresent(p.instructions)),
+          'Propose three openings.',
+        ]
+          .filter(Boolean)
+          .join('\n\n'),
+      },
+    ],
+    vaultPath: p.root,
+    readOnly: true,
+    ...(opts.model ? { model: opts.model } : {}),
+  }
+}
+
 /** The archivist runs after a turn is accepted, and unlike the narrator it writes. */
 export function buildArchivistRequest(
   ctx: StoryContext,

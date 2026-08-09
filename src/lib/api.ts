@@ -38,6 +38,10 @@ export const api = {
   fork: (nodeId: string, name?: string) => call<StorySnapshot>(CH.storyFork, { nodeId, name }),
   switchBranch: (branchId: string) => call<StorySnapshot>(CH.storySwitchBranch, { branchId }),
 
+  worldbuild: (seed: string, existingFiction: boolean) =>
+    call<StorySnapshot>(CH.storyWorldbuild, { seed, existingFiction }),
+  openings: () => call<string[]>(CH.storyOpenings),
+
   setInstructions: (text: string) => call<StorySnapshot>(CH.storySetInstructions, { text }),
   readFile: (path: string) => call<string>(CH.storyReadFile, { path }),
   writeFile: (path: string, text: string) => call<boolean>(CH.storyWriteFile, { path, text }),
